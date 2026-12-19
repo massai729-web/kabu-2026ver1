@@ -1,0 +1,25 @@
+{
+  "name": "株式監視＆売買サイン（Muse連携）",
+  "short_name": "株サイン",
+  "description": "株式監視台帳_Muse.md連携の12:15後場4条件判定・OCO指値算出・売買シミュレーション記録アプリ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
