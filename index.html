@@ -163,8 +163,8 @@
   <section class="fresh stale" id="freshBox" aria-label="データ基準日時">
     <div class="label">市場前提（Muse台帳基準）データ基準日時</div>
     <div class="when" id="freshWhen">2026-12-18 前場 11:50</div>
-    <div class="age" id="freshAge">約2日前のデータ</div>
-    <p class="stale-msg" id="staleMsg">警告：データが1日以上古くなっています（2日経過）。判定の前に「Muse更新」から最新値へ差し替えてください。</p>
+    <div class="age" id="freshAge">約3日前のデータ</div>
+    <p class="stale-msg" id="staleMsg">警告：データが1日以上古くなっています（3日経過）。判定の前に「Muse更新」から最新値へ差し替えてください。</p>
   </section>
 
   <section class="market" aria-label="指数">
@@ -242,13 +242,13 @@
   <!-- ===== 検証記録 ===== -->
   <main class="tab-page" id="page-records">
     <section class="summary" aria-label="運用成績サマリー">
-      <div class="cell"><span class="k">総記録数</span><span class="v" id="sumCount">0</span></div>
+      <div class="cell"><span class="k">総記録数</span><span class="v" id="sumCount">1</span></div>
       <div class="cell"><span class="k">累計損益（税引前）</span><span class="v " id="sumPnl">0円</span></div>
       <div class="cell"><span class="k">勝率</span><span class="v" id="sumWin">—</span></div>
       <div class="cell"><span class="k">PF（損益比率）</span><span class="v" id="sumPf">—</span></div>
     </section>
     <p class="hint" style="margin:0 0 12px">損益は手数料・税金・スリッページを含みません。記録はこの端末内（localStorage）にのみ保存されます。</p>
-    <div id="recordsArea"><div class="empty">まだ記録がありません。<br>「サイン」画面の各カードで「利確で記録」「損切りで記録」「見送り記録」を押すと、ここに検証履歴が積み上がります。見送りも記録すると、条件の的中・外れを後から検証できます。</div></div>
+    <div id="recordsArea"><div class="rec-wrap"><table class="rec-table"><thead><tr><th>日時</th><th>銘柄</th><th>売買</th><th>数量</th><th>新規</th><th>損益</th><th>結果</th></tr></thead><tbody><tr><td>2026/12/21 14:23</td><td>キオクシアHD（285A）</td><td>売り</td><td>0</td><td>9,528</td><td class="">0</td><td>見送り</td></tr></tbody></table></div></div>
     <div class="tool-row">
       <button type="button" id="csvBtn">CSVダウンロード</button>
       <button type="button" id="mdBtn">台帳用Markdownコピー</button>
