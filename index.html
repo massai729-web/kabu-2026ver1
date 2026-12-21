@@ -1,10 +1,9 @@
 <!doctype html>
-<html lang="ja">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
-<link rel="icon" href="data:," />
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
 <title>株式監視＆売買サイン（Muse連携）改良版</title>
 <style>
   * { box-sizing: border-box; }
@@ -161,20 +160,20 @@
   <h1>株式監視＆売買サイン（Muse連携）</h1>
   <p class="lead">Androidのホーム画面に追加してアプリ化できます。判定は機械的条件の表示です。</p>
 
-  <section class="fresh" id="freshBox" aria-label="データ基準日時">
+  <section class="fresh stale" id="freshBox" aria-label="データ基準日時">
     <div class="label">市場前提（Muse台帳基準）データ基準日時</div>
-    <div class="when" id="freshWhen">—</div>
-    <div class="age" id="freshAge">—</div>
-    <p class="stale-msg" id="staleMsg"></p>
+    <div class="when" id="freshWhen">2026-12-18 前場 11:50</div>
+    <div class="age" id="freshAge">約2日前のデータ</div>
+    <p class="stale-msg" id="staleMsg">警告：データが1日以上古くなっています（2日経過）。判定の前に「Muse更新」から最新値へ差し替えてください。</p>
   </section>
 
   <section class="market" aria-label="指数">
-    <div class="cell"><span class="name">日経平均</span><br><span class="val" id="nikkeiVal">—</span> <span id="nikkeiChg"></span></div>
-    <div class="cell"><span class="name">TOPIX</span><br><span class="val" id="topixVal">—</span> <span id="topixChg"></span></div>
+    <div class="cell"><span class="name">日経平均</span><br><span class="val" id="nikkeiVal">60,352.19</span> <span id="nikkeiChg" class="up">+0.98%</span></div>
+    <div class="cell"><span class="name">TOPIX</span><br><span class="val" id="topixVal">3,841.35</span> <span id="topixChg" class="up">+0.66%</span></div>
   </section>
 
   <!-- ===== サイン ===== -->
-  <main class="tab-page active" id="page-sign">
+  <main class="tab-page" id="page-sign">
     <div class="mode-row" role="group" aria-label="判定モード">
       <button type="button" class="mode-btn" id="modeOco" aria-pressed="true">12:15 後場4条件（OCO）</button>
       <button type="button" class="mode-btn" id="modeWeekly" aria-pressed="false">週次スイング評価</button>
@@ -208,11 +207,11 @@
       </div>
     </section>
 
-    <div id="cards"></div>
+    <div id="cards"><article class="card"><div class="card-head"><div><span class="stock-name">キオクシアHD</span><span class="stock-code">285A・売り建て</span></div><span class="verdict sell">戻り売り可</span></div><div class="price-row"><div><span class="k">前場終値（2026-12-18 前場 11:50）</span><span class="v">9,387円</span> <span class="down">-3.13%</span></div><div><span class="k">VWAP</span><span class="v">9,490円</span></div></div><ul class="conds"><li class="pass"><span class="mark">✓</span><span>① VWAP割れ定着<span class="detail">前場終値 9,387円 / VWAP 9,490円</span></span></li><li class="pass"><span class="mark">✓</span><span>② 材料・イベント クリア</span></li><li class="pass"><span class="mark">✓</span><span>③ リスクリワード 2.43倍<span class="detail">利確 9,180円 / 逆指値 9,671円（1.5倍以上で通過）</span></span></li><li class="pass"><span class="mark">✓</span><span>④ 需給・価格帯：信用買いの戻り売り圏 9,400〜10,140円の下限付近<span class="detail">新規指値は戻り売り圏の中に入る水準。信用買い残の返済売りが上値を抑える構造。</span></span></li></ul><div class="plan"><div class="cell"><span class="k">新規指値</span><span class="v">9,528</span></div><div class="cell"><span class="k">利確</span><span class="v">9,180</span></div><div class="cell"><span class="k">逆指値（売り建て +1.5%）</span><span class="v">9,671</span></div><div class="cell"><span class="k">推奨ロット</span><span class="v">0株</span></div></div><p class="lot-note" style="display:block">上限 50%（500,000円）では1単元（952,800円）に届きません。上限%を上げるか、見送りとして記録してください。</p><div class="qty-row"><label for="qty-0">記録数量（株）</label><input type="number" id="qty-0" value="0" min="0" step="100" inputmode="numeric"></div><div class="actions"><button type="button" class="btn-win" data-record="win" data-i="0">利確で記録</button><button type="button" class="btn-loss" data-record="loss" data-i="0">損切りで記録</button><button type="button" data-record="skip" data-i="0">見送り記録</button></div><button type="button" class="btn-ntfy" data-ntfy="0">Watchへ通知（ntfy）</button></article><article class="card"><div class="card-head"><div><span class="stock-name">フジクラ</span><span class="stock-code">5803・買い</span></div><span class="verdict buy">買いエントリー可</span></div><div class="price-row"><div><span class="k">前場終値（2026-12-18 前場 11:50）</span><span class="v">2,437円</span> <span class="up">+1.39%</span></div><div><span class="k">VWAP</span><span class="v">2,418円</span></div></div><ul class="conds"><li class="pass"><span class="mark">✓</span><span>① VWAP上抜け<span class="detail">前場終値 2,437円 / VWAP 2,418円</span></span></li><li class="pass"><span class="mark">✓</span><span>② 材料・イベント クリア</span></li><li class="pass"><span class="mark">✓</span><span>③ リスクリワード 1.51倍<span class="detail">利確 2,463円 / 逆指値 2,372.5円（1.5倍以上で通過）</span></span></li><li class="pass"><span class="mark">✓</span><span>④ 需給・価格帯：25日線（約2,428.6円）の上・売り残急増 +52.75%<span class="detail">売り残の積み上がりは買い戻し需要（踏み上げ余地）として需給面で追い風。</span></span></li></ul><div class="plan"><div class="cell"><span class="k">新規指値</span><span class="v">2,408.5</span></div><div class="cell"><span class="k">利確</span><span class="v">2,463</span></div><div class="cell"><span class="k">逆指値（-1.5%）</span><span class="v">2,372.5</span></div><div class="cell"><span class="k">推奨ロット</span><span class="v">200株</span></div></div><p class="hint" style="margin:0 0 10px">必要金額 約481,700円（上限 500,000円以内）</p><div class="qty-row"><label for="qty-1">記録数量（株）</label><input type="number" id="qty-1" value="200" min="0" step="100" inputmode="numeric"></div><div class="actions"><button type="button" class="btn-win" data-record="win" data-i="1">利確で記録</button><button type="button" class="btn-loss" data-record="loss" data-i="1">損切りで記録</button><button type="button" data-record="skip" data-i="1">見送り記録</button></div><button type="button" class="btn-ntfy" data-ntfy="1">Watchへ通知（ntfy）</button></article><article class="card no-trade"><div class="card-head"><div><span class="stock-name">NTT</span><span class="stock-code">9432・買い</span></div><span class="verdict none">ノートレ確定</span></div><div class="price-row"><div><span class="k">前場終値（2026-12-18 前場 11:50）</span><span class="v">174.5円</span> <span class="up">+0.81%</span></div><div><span class="k">VWAP</span><span class="v">173.8円</span></div></div><ul class="conds"><li class="pass"><span class="mark">✓</span><span>① VWAP上抜け<span class="detail">前場終値 174.5円 / VWAP 173.8円</span></span></li><li class="pass"><span class="mark">✓</span><span>② 材料・イベント クリア</span></li><li class="fail"><span class="mark">✕</span><span>③ リスクリワード 1.04倍<span class="detail">利確 175.8円 / 逆指値 170.5円（1.5倍以上で通過）</span></span></li><li class="pass"><span class="mark">✓</span><span>④ 需給・価格帯：25日線（約170.9円）の上<span class="detail">需給・トレンド面は悪くないが、値幅が小さくリスクリワードが不足しやすい。</span></span></li></ul><div class="plan"><div class="cell"><span class="k">新規指値</span><span class="v">—</span></div><div class="cell"><span class="k">利確</span><span class="v">—</span></div><div class="cell"><span class="k">逆指値（-1.5%）</span><span class="v">—</span></div><div class="cell"><span class="k">推奨ロット</span><span class="v">—</span></div></div><div class="qty-row"><label for="qty-2">記録数量（株）</label><input type="number" id="qty-2" value="0" min="0" step="100" inputmode="numeric" disabled=""></div><div class="actions"><button type="button" class="btn-win" data-record="win" data-i="2" disabled="">利確で記録</button><button type="button" class="btn-loss" data-record="loss" data-i="2" disabled="">損切りで記録</button><button type="button" data-record="skip" data-i="2">見送り記録</button></div><button type="button" class="btn-ntfy" data-ntfy="2">Watchへ通知（ntfy）</button></article></div>
   </main>
 
   <!-- ===== Muse更新 ===== -->
-  <main class="tab-page" id="page-update">
+  <main class="tab-page active" id="page-update">
     <section class="panel">
       <h2>『株式監視台帳_Muse.md』テキスト取込</h2>
       <p class="hint" style="margin:0 0 10px">Driveの台帳テキストをそのまま貼り付けて「自動抽出」を押すと、日経平均・TOPIX・各銘柄の前場終値／騰落率を取り込みます（この画面を開いている間だけ反映され、ファイル自体のデータは書き換わりません）。</p>
@@ -225,7 +224,7 @@
 
     <section class="panel">
       <h2>手動修正（前場終値・VWAP）</h2>
-      <div class="manual-grid" id="manualGrid"></div>
+      <div class="manual-grid" id="manualGrid"><div class="manual-row"><div class="nm">キオクシアHD（285A）</div><div class="field"><label for="mPrice-0">前場終値（円）</label><input type="number" id="mPrice-0" value="9387" step="0.1" inputmode="decimal"></div><div class="field"><label for="mVwap-0">VWAP（円）</label><input type="number" id="mVwap-0" value="9490" step="0.1" inputmode="decimal"></div></div><div class="manual-row"><div class="nm">フジクラ（5803）</div><div class="field"><label for="mPrice-1">前場終値（円）</label><input type="number" id="mPrice-1" value="2437" step="0.1" inputmode="decimal"></div><div class="field"><label for="mVwap-1">VWAP（円）</label><input type="number" id="mVwap-1" value="2418" step="0.1" inputmode="decimal"></div></div><div class="manual-row"><div class="nm">NTT（9432）</div><div class="field"><label for="mPrice-2">前場終値（円）</label><input type="number" id="mPrice-2" value="174.5" step="0.1" inputmode="decimal"></div><div class="field"><label for="mVwap-2">VWAP（円）</label><input type="number" id="mVwap-2" value="173.8" step="0.1" inputmode="decimal"></div></div></div>
       <div class="tool-row" style="margin-top:12px">
         <button type="button" id="manualApply" class="wide">手動修正を反映</button>
       </div>
@@ -244,12 +243,12 @@
   <main class="tab-page" id="page-records">
     <section class="summary" aria-label="運用成績サマリー">
       <div class="cell"><span class="k">総記録数</span><span class="v" id="sumCount">0</span></div>
-      <div class="cell"><span class="k">累計損益（税引前）</span><span class="v" id="sumPnl">0円</span></div>
+      <div class="cell"><span class="k">累計損益（税引前）</span><span class="v " id="sumPnl">0円</span></div>
       <div class="cell"><span class="k">勝率</span><span class="v" id="sumWin">—</span></div>
       <div class="cell"><span class="k">PF（損益比率）</span><span class="v" id="sumPf">—</span></div>
     </section>
     <p class="hint" style="margin:0 0 12px">損益は手数料・税金・スリッページを含みません。記録はこの端末内（localStorage）にのみ保存されます。</p>
-    <div id="recordsArea"></div>
+    <div id="recordsArea"><div class="empty">まだ記録がありません。<br>「サイン」画面の各カードで「利確で記録」「損切りで記録」「見送り記録」を押すと、ここに検証履歴が積み上がります。見送りも記録すると、条件の的中・外れを後から検証できます。</div></div>
     <div class="tool-row">
       <button type="button" id="csvBtn">CSVダウンロード</button>
       <button type="button" id="mdBtn">台帳用Markdownコピー</button>
@@ -263,11 +262,11 @@
 </div>
 
 <nav class="bottom-nav" aria-label="画面切替">
-  <button type="button" data-page="sign" aria-pressed="true">サイン</button>
-  <button type="button" data-page="update" aria-pressed="false">Muse更新</button>
+  <button type="button" data-page="sign" aria-pressed="false">サイン</button>
+  <button type="button" data-page="update" aria-pressed="true">Muse更新</button>
   <button type="button" data-page="records" aria-pressed="false">検証記録</button>
 </nav>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite">台帳テキストを貼り付けてください。</div>
 
 <script>
 /* ============================================================
@@ -753,5 +752,6 @@ renderCards();
 renderManual();
 renderRecords();
 </script>
-</body>
-</html>
+
+
+</body></html>
