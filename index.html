@@ -757,6 +757,20 @@ function sideBox(stock, calc, sp, side){
     '<button type="button" class="btn-loss" data-strategy-record="' + side + '-loss" data-code="' + esc(stock.code) + '">損切りで記録</button>' +
     "</div></div>";
 }
+
+function signalFilter(stock, calc){
+  var reasons=[]; var nikkeiPct=(MARKET&&typeof MARKET.nikkeiChangePct==="number")?MARKET.nikkeiChangePct:null;
+  var price=stock.price>0?stock.price:calc.close; var vwap=stock.vwap>0?stock.vwap:null;
+  var rangePct=calc.close>0?(stock.prevHigh-stock.prevLow)/calc.close*100:0;
+  var buyOK=true, sellOK=true;
+  if(nikkeiPct!==null){ if(nikkeiPct<0){buyOK=false;reasons.push("日経"+nikkeiPct.toFixed(2)+"%で地合い弱く買い厳格");} else reasons.push("日経+"+nikkeiPct.toFixed(2)+"%"); }
+  if(vwap){ if(price<=vwap){buyOK=false;reasons.push("現在値がVWAP以下で戻り売り圧力");} if(price>=vwap){sellOK=false;reasons.push("現在値がVWAP以上で売りは様子見");} }
+  else reasons.push("VWAP未取得");
+  if(rangePct<1.5){buyOK=false;sellOK=false;reasons.push("前日高安レンジ"+rangePct.toFixed(2)+"%と狭く膠着注意");}
+  var signal=buyOK&&sellOK?"上下OK":buyOK?"買いOK":sellOK?"売りOK／買い見送り":"見送り／様子見";
+  return {signal:signal, reason:reasons.join("。")+"。9:00〜9:15はサインを出さず9:30確認。"};
+}
+
 function renderStrategyCards(){
   var sp = strategyParams();
   $("tpVal").textContent = (sp.tp * 100).toFixed(1) + "%";
@@ -771,7 +785,8 @@ function renderStrategyCards(){
     html += '<article class="card">' +
       '<div class="card-head"><div><span class="stock-name">' + esc(stock.name) + '</span>' +
       '<span class="stock-code">' + esc(stock.code) + "・" + fmt(calc.qty) + "株待機</span></div>" +
-      '<span class="verdict none">上下ブレイク待機</span></div>' +
+      '<span class="verdict none">'+esc(signalFilter(stock,calc).signal)+'</span></div>' +
+      '<p class="hint" style="margin:0 0 10px">判定理由：'+esc(signalFilter(stock,calc).reason)+'</p>' +
       '<div class="price-row">' +
       '<div><span class="k">基準終値（' + esc(strategyBaseLabel()) + '）</span><span class="v">' + fmtPrice(calc.close) + "円</span></div>" +
       '<div><span class="k">前日高値</span><span class="v">' + fmtPrice(stock.prevHigh) + "円</span></div>" +
