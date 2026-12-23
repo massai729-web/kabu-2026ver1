@@ -50,7 +50,7 @@
   .up{ color:var(--up); } .down{ color:var(--down); }
   .panel{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
   .panel h2{ font-size:.95rem; margin:0 0 10px; }
-  .mode-row{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .mode-row{ display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:8px; margin-bottom:12px; }
   button{
     font:inherit; cursor:pointer; border-radius:10px; border:1px solid var(--line);
     background:var(--panel2); color:var(--text); min-height:44px; padding:8px 12px;
@@ -105,6 +105,34 @@
   .actions button{ font-size:.86rem; padding:8px 4px; }
   .btn-win{ border-color:#166534; } .btn-loss{ border-color:#7f1d1d; }
   .btn-ntfy{ width:100%; margin-top:8px; border-color:#155e56; color:#a7f3ea; font-weight:600; }
+  .strategy-base{ font-size:.85rem; color:var(--sub); margin:0 0 10px; }
+  .strategy-base strong{ color:var(--text); }
+  .slider-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .warn-note{
+    background:var(--warn-bg); border:1px solid var(--warn-line); color:var(--warn-text);
+    border-radius:10px; padding:9px 12px; font-size:.83rem; margin:12px 0 0;
+  }
+  .strategy-inputs{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0; }
+  .side-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0; }
+  .side-box{ border:1px solid var(--line); border-radius:12px; padding:12px; background:#0e141c; }
+  .side-box.buy-side{ border-color:#166534; }
+  .side-box.sell-side{ border-color:#92600a; }
+  .side-box h3{ font-size:.95rem; margin:0 0 2px; }
+  .side-box.buy-side h3{ color:#6ee7b7; }
+  .side-box.sell-side h3{ color:#fcd34d; }
+  .side-sub{ font-size:.76rem; color:var(--sub); margin:0 0 10px; }
+  .order-rows{ display:grid; gap:6px; font-variant-numeric:tabular-nums; }
+  .order-rows .row{ display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
+  .order-rows .k{ font-size:.78rem; color:var(--sub); }
+  .order-rows .v{ font-weight:700; text-align:right; }
+  .order-rows .v small{ display:block; font-weight:400; font-size:.72rem; color:var(--sub); }
+  .order-rows .entry-v{ font-size:1.25rem; }
+  .order-rows .profit{ color:var(--up); }
+  .order-rows .loss{ color:var(--down); }
+  .side-actions{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .side-actions button{ font-size:.86rem; padding:8px 4px; }
+  .btn-copy{ width:100%; border-color:#155e56; color:#a7f3ea; font-weight:700; }
+  .memo{ display:block; font-size:.72rem; color:var(--sub); }
   .score-bar{ height:10px; background:#0e141c; border-radius:999px; overflow:hidden; margin:10px 0 6px; }
   .score-bar > div{ height:100%; background:var(--accent); border-radius:999px; }
   .score-num{ font-size:1.3rem; font-weight:800; font-variant-numeric:tabular-nums; }
@@ -161,6 +189,12 @@
     .manual-row{ grid-template-columns:1fr 1fr; }
     .manual-row .nm{ grid-column:1 / -1; padding-bottom:0; }
     .fresh .when{ font-size:1.25rem; }
+    .mode-row{ grid-template-columns:1fr 1fr; }
+    .mode-row .mode-btn:first-child{ grid-column:1 / -1; }
+    .slider-grid{ grid-template-columns:1fr; }
+    .side-grid{ grid-template-columns:1fr; }
+    .strategy-inputs{ grid-template-columns:1fr 1fr 1fr; gap:6px; }
+    .strategy-inputs .field input{ padding:8px 6px; }
   }
   @media (prefers-reduced-motion:reduce){ .toast{ transition:none; } }
 </style>
@@ -168,7 +202,7 @@
 <body>
 <div class="wrap">
   <h1>株式監視＆売買サイン（Muse連携）</h1>
-  <p class="lead">Androidのホーム画面に追加してアプリ化できます。判定は機械的条件の表示です。</p>
+  <p class="lead">Androidのホーム画面に追加してアプリ化できます。初期表示は戦略A（上下IFD-OCOブレイク待機）です。判定・注文価格は機械的条件の表示です。</p>
 
   <section class="fresh" id="freshBox" aria-label="データ基準日時">
     <div class="label">市場前提（Muse台帳基準）データ基準日時</div>
@@ -186,11 +220,33 @@
   <!-- ===== サイン ===== -->
   <main class="tab-page active" id="page-sign">
     <div class="mode-row" role="group" aria-label="判定モード">
-      <button type="button" class="mode-btn" id="modeOco" aria-pressed="true">12:15 後場4条件（OCO）</button>
+      <button type="button" class="mode-btn" id="modeStrategy" aria-pressed="true">戦略A: IFD-OCO待機</button>
+      <button type="button" class="mode-btn" id="modeOco" aria-pressed="false">12:15 後場4条件（OCO）</button>
       <button type="button" class="mode-btn" id="modeWeekly" aria-pressed="false">週次スイング評価</button>
     </div>
 
-    <section class="panel" aria-label="判定パラメータ">
+    <section class="panel" id="strategyPanel" aria-label="戦略Aパラメータ">
+      <h2>戦略A：上下IFD-OCOブレイク待機</h2>
+      <p class="strategy-base" id="strategyBase">基準：<strong>2026-12-22 大引け</strong>の前日高値・安値から算出</p>
+      <div class="slider-grid">
+        <div class="field">
+          <label for="tpRange">利確幅：<strong id="tpVal">2.0%</strong></label>
+          <input type="range" id="tpRange" min="1.5" max="3.5" step="0.1" value="2.0">
+        </div>
+        <div class="field">
+          <label for="slRange">損切り幅：<strong id="slVal">1.0%</strong></label>
+          <input type="range" id="slRange" min="0.5" max="2.0" step="0.1" value="1.0">
+        </div>
+        <div class="field">
+          <label for="bufferRange">ブレイク・バッファ：<strong id="bufferVal">0.10%</strong></label>
+          <input type="range" id="bufferRange" min="0" max="0.5" step="0.05" value="0.1">
+        </div>
+      </div>
+      <p class="hint">買い待機は「前日高値＋バッファ」抜けで新規買い、売り待機は「前日安値−バッファ」割れで新規売り建て。各新規に利確指値と損切り逆指値をIFD-OCOで付けます。価格は呼値（フジクラ0.5円・NTT0.1円）に丸め、想定損益は丸めた価格で計算します。スライダーを動かすと注文価格と想定損益がその場で再計算されます。</p>
+      <p class="warn-note">上下両方を発注した場合は、片方が約定したらもう片方の待機注文を必ず取り消してください（両建て・二重約定の防止）。</p>
+    </section>
+
+    <section class="panel" id="paramsPanel" aria-label="判定パラメータ" style="display:none">
       <h2>資金・判定パラメータ</h2>
       <div class="settings">
         <div class="field">
@@ -225,7 +281,7 @@
   <main class="tab-page" id="page-update">
     <section class="panel">
       <h2>data.json 自動更新</h2>
-      <p class="hint" style="margin:0 0 10px">起動時に、このページと同じ場所の <strong>data.json</strong> を読み込み、市場前提・銘柄データを差し替えます。読み込めない場合（ファイルなし・オフライン・JSON不正）は内蔵データで表示します。Museが平日11:50の前場収集で data.json を更新する運用を想定しています。</p>
+      <p class="hint" style="margin:0 0 10px">起動時に、このページと同じ場所の <strong>data.json</strong> を読み込み、市場前提・銘柄データを差し替えます。読み込めない場合（ファイルなし・オフライン・JSON不正）は内蔵データで表示します。Museが平日11:50の前場収集で data.json を更新する運用を想定しています。戦略Aは各銘柄の <strong>prevHigh / prevLow</strong>（前日高値・安値）、<strong>strategyClose</strong>（基準終値）、<strong>waitQty</strong>（待機株数）を使い、data.jsonに無い場合は内蔵の2026-12-22大引け値（フジクラ・NTT）で計算します。</p>
       <p class="hint" id="dataStatus" style="margin:0 0 10px">状態：確認中…</p>
       <div class="tool-row">
         <button type="button" id="reloadDataBtn">data.jsonを再読み込み</button>
@@ -302,6 +358,7 @@
 var MARKET = {
   baseDateTime: "2026-12-21T11:50:00+09:00",
   baseLabel: "2026-12-21 前場 11:50",
+  strategyBaseLabel: "2026-12-22 大引け",
   nikkei: null, nikkeiChangePct: null,
   topix: null, topixChangePct: null
 };
@@ -330,6 +387,8 @@ var STOCKS = [
   {
     code: "5803", name: "フジクラ", side: "buy",
     price: 2431.5, changePct: 0.68, vwap: 2452.88, target: 2463.0,
+    /* 戦略A用（2026-12-22 大引け確定値） */
+    strategyClose: 2403.0, prevHigh: 2489.5, prevLow: 2381.5, waitQty: 100,
     cond2Pass: true, cond2Text: "材料・イベント クリア",
     cond4Pass: true,
     cond4Text: "25日線（約2,421円）の上",
@@ -340,6 +399,8 @@ var STOCKS = [
   {
     code: "9432", name: "NTT", side: "buy",
     price: 178.7, changePct: 1.42, vwap: 177.75, target: 182.0,
+    /* 戦略A用（2026-12-22 大引け確定値） */
+    strategyClose: 179.6, prevHigh: 179.9, prevLow: 178.0, waitQty: 1000,
     cond2Pass: true, cond2Text: "材料・イベント クリア",
     cond4Pass: true,
     cond4Text: "25日線（約170.9円）の上",
@@ -360,7 +421,9 @@ var LS_RECORDS = "kabu2026_records_v2";
 var LS_TOPIC = "kabu2026_ntfy_topic";
 
 /* ================= 状態 ================= */
-var state = { mode: "oco" };
+var state = { mode: "strategy" };
+var STRATEGY_CODES = ["5803", "9432"];
+var STRATEGY_BUILTIN_LABEL = "2026-12-22 大引け";
 
 function $(id){ return document.getElementById(id); }
 function fmt(n, dec){
@@ -443,6 +506,7 @@ function normalizeData(data){
   var market = {
     baseDateTime: String(m.baseDateTime),
     baseLabel: String(m.baseLabel || m.baseDateTime),
+    strategyBaseLabel: String(m.strategyBaseLabel || ""),
     nikkei: numOr(m.nikkei, null), nikkeiChangePct: numOr(m.nikkeiChangePct, null),
     topix: numOr(m.topix, null), topixChangePct: numOr(m.topixChangePct, null)
   };
@@ -452,10 +516,18 @@ function normalizeData(data){
     if (!(price > 0) || !(vwap > 0) || !(target > 0)){
       throw new Error("stocks[" + i + "] の price / vwap / target が不正です");
     }
+    var fb = null;
+    BUILTIN_DATA.stocks.forEach(function(b){ if (b.code === String(s.code || "")) fb = b; });
     return {
       code: String(s.code || ""), name: String(s.name || s.code || ""),
       side: s.side === "sell" ? "sell" : "buy",
       price: price, changePct: numOr(s.changePct, 0), vwap: vwap, target: target,
+      /* 戦略A用。data.jsonに無い場合は内蔵の2026-12-22大引け値を使う */
+      strategyClose: numOr(s.strategyClose != null ? s.strategyClose : s.close, fb ? fb.strategyClose : null),
+      prevHigh: numOr(s.prevHigh != null ? s.prevHigh : s.high, fb ? fb.prevHigh : null),
+      prevLow: numOr(s.prevLow != null ? s.prevLow : s.low, fb ? fb.prevLow : null),
+      waitQty: numOr(s.waitQty, fb ? fb.waitQty : null),
+      strategyDataFromJson: (s.prevHigh != null || s.high != null) && (s.prevLow != null || s.low != null),
       cond2Pass: s.cond2Pass !== false,
       cond2Text: String(s.cond2Text || "材料・イベント クリア"),
       cond4Pass: s.cond4Pass === true,
@@ -539,6 +611,9 @@ function condItem(pass, title, detail){
     '<span>' + esc(title) + (detail ? '<span class="detail">' + esc(detail) + "</span>" : "") + "</span></li>";
 }
 function renderCards(){
+  $("strategyPanel").style.display = state.mode === "strategy" ? "" : "none";
+  $("paramsPanel").style.display = state.mode === "strategy" ? "none" : "";
+  if (state.mode === "strategy"){ renderStrategyCards(); return; }
   var p = params();
   $("offsetVal").textContent = (p.offset * 100).toFixed(1) + "%";
   var html = "";
@@ -602,6 +677,181 @@ function renderCards(){
   $("cards").innerHTML = html;
 }
 
+/* ================= 戦略A：上下IFD-OCOブレイク待機 ================= */
+function strategyParams(){
+  return {
+    tp: Number($("tpRange").value) / 100,
+    sl: Number($("slRange").value) / 100,
+    buffer: Number($("bufferRange").value) / 100
+  };
+}
+function strategyStocks(){
+  return STRATEGY_CODES.map(function(code){
+    var found = null;
+    STOCKS.forEach(function(s){ if (s.code === code) found = s; });
+    if (!found){
+      BUILTIN_DATA.stocks.forEach(function(s){ if (s.code === code) found = JSON.parse(JSON.stringify(s)); });
+    }
+    return found;
+  }).filter(function(s){ return s && s.prevHigh > 0 && s.prevLow > 0; });
+}
+function strategyBaseLabel(){
+  var fromJson = DATA_SOURCE === "json" && strategyStocks().some(function(s){ return s.strategyDataFromJson; });
+  if (fromJson && MARKET.strategyBaseLabel) return MARKET.strategyBaseLabel;
+  return fromJson ? MARKET.baseLabel + " 時点" : STRATEGY_BUILTIN_LABEL;
+}
+function calcStrategy(stock, sp){
+  var qty = stock.waitQty > 0 ? stock.waitQty : UNIT;
+  var close = stock.strategyClose > 0 ? stock.strategyClose : stock.price;
+  var buyEntry = roundTick(stock.prevHigh * (1 + sp.buffer));
+  var buyTp = roundTick(buyEntry * (1 + sp.tp));
+  var buySl = roundTick(buyEntry * (1 - sp.sl));
+  var sellEntry = roundTick(stock.prevLow * (1 - sp.buffer));
+  var sellTp = roundTick(sellEntry * (1 - sp.tp));
+  var sellSl = roundTick(sellEntry * (1 + sp.sl));
+  return {
+    qty: qty, close: close,
+    buy: {
+      entry: buyEntry, tp: buyTp, sl: buySl,
+      profit: Math.round((buyTp - buyEntry) * qty),
+      loss: Math.round((buySl - buyEntry) * qty),
+      amount: Math.round(buyEntry * qty),
+      distPct: close > 0 ? (buyEntry / close - 1) * 100 : 0
+    },
+    sell: {
+      entry: sellEntry, tp: sellTp, sl: sellSl,
+      profit: Math.round((sellEntry - sellTp) * qty),
+      loss: Math.round((sellEntry - sellSl) * qty),
+      amount: Math.round(sellEntry * qty),
+      distPct: close > 0 ? (sellEntry / close - 1) * 100 : 0
+    }
+  };
+}
+function signedYen(n){ return (n > 0 ? "+" : "") + fmt(n) + "円"; }
+function orderRow(k, v, cls, small){
+  return '<div class="row"><span class="k">' + k + '</span><span class="v ' + (cls || "") + '">' + v +
+    (small ? "<small>" + small + "</small>" : "") + "</span></div>";
+}
+function sideBox(stock, calc, sp, side){
+  var c = calc[side];
+  var isBuy = side === "buy";
+  return '<div class="side-box ' + (isBuy ? "buy-side" : "sell-side") + '">' +
+    "<h3>" + (isBuy ? "買い待機" : "売り待機") + "（逆指値IFD-OCO）</h3>" +
+    '<p class="side-sub">' + (isBuy
+      ? "前日高値＋バッファ抜けで新規買い"
+      : "前日安値−バッファ割れで新規売り建て") + "</p>" +
+    '<div class="order-rows">' +
+    orderRow("新規 逆指値", fmtPrice(c.entry) + "円", "entry-v",
+      "基準終値から " + signedPct(c.distPct)) +
+    orderRow("利確 指値", fmtPrice(c.tp) + "円", "",
+      (isBuy ? "+" : "−") + (sp.tp * 100).toFixed(1) + "%") +
+    orderRow("損切り 逆指値", fmtPrice(c.sl) + "円", "",
+      (isBuy ? "−" : "+") + (sp.sl * 100).toFixed(1) + "%") +
+    orderRow("想定利確（" + fmt(calc.qty) + "株）", signedYen(c.profit), "profit", "") +
+    orderRow("想定損切り（" + fmt(calc.qty) + "株）", signedYen(c.loss), "loss", "") +
+    orderRow("建玉額", fmt(c.amount) + "円", "", "") +
+    "</div>" +
+    '<div class="side-actions">' +
+    '<button type="button" class="btn-win" data-strategy-record="' + side + '-win" data-code="' + esc(stock.code) + '">' +
+      (isBuy ? "買利確" : "売利確") + "で記録</button>" +
+    '<button type="button" class="btn-loss" data-strategy-record="' + side + '-loss" data-code="' + esc(stock.code) + '">損切りで記録</button>' +
+    "</div></div>";
+}
+function renderStrategyCards(){
+  var sp = strategyParams();
+  $("tpVal").textContent = (sp.tp * 100).toFixed(1) + "%";
+  $("slVal").textContent = (sp.sl * 100).toFixed(1) + "%";
+  $("bufferVal").textContent = (sp.buffer * 100).toFixed(2) + "%";
+  $("strategyBase").innerHTML = "基準：<strong>" + esc(strategyBaseLabel()) +
+    "</strong>の前日高値・安値から算出（対象はフジクラ100株・NTT1,000株）";
+  var html = "";
+  strategyStocks().forEach(function(stock){
+    var calc = calcStrategy(stock, sp);
+    var rangePct = calc.close > 0 ? (stock.prevHigh - stock.prevLow) / calc.close * 100 : 0;
+    html += '<article class="card">' +
+      '<div class="card-head"><div><span class="stock-name">' + esc(stock.name) + '</span>' +
+      '<span class="stock-code">' + esc(stock.code) + "・" + fmt(calc.qty) + "株待機</span></div>" +
+      '<span class="verdict none">上下ブレイク待機</span></div>' +
+      '<div class="price-row">' +
+      '<div><span class="k">基準終値（' + esc(strategyBaseLabel()) + '）</span><span class="v">' + fmtPrice(calc.close) + "円</span></div>" +
+      '<div><span class="k">前日高値</span><span class="v">' + fmtPrice(stock.prevHigh) + "円</span></div>" +
+      '<div><span class="k">前日安値</span><span class="v">' + fmtPrice(stock.prevLow) + "円</span></div>" +
+      '<div><span class="k">高安レンジ</span><span class="v">' + rangePct.toFixed(2) + "%</span></div>" +
+      "</div>" +
+      '<div class="strategy-inputs">' +
+      '<div class="field"><label for="prevHigh-' + esc(stock.code) + '">前日高値（円）</label>' +
+      '<input type="number" id="prevHigh-' + esc(stock.code) + '" data-strategy-input="prevHigh" data-code="' + esc(stock.code) +
+      '" value="' + stock.prevHigh + '" step="0.1" inputmode="decimal"></div>' +
+      '<div class="field"><label for="prevLow-' + esc(stock.code) + '">前日安値（円）</label>' +
+      '<input type="number" id="prevLow-' + esc(stock.code) + '" data-strategy-input="prevLow" data-code="' + esc(stock.code) +
+      '" value="' + stock.prevLow + '" step="0.1" inputmode="decimal"></div>' +
+      '<div class="field"><label for="strategyClose-' + esc(stock.code) + '">基準終値（円）</label>' +
+      '<input type="number" id="strategyClose-' + esc(stock.code) + '" data-strategy-input="strategyClose" data-code="' + esc(stock.code) +
+      '" value="' + calc.close + '" step="0.1" inputmode="decimal"></div>' +
+      "</div>" +
+      '<p class="hint" style="margin:0">高値・安値・終値は直接書き換えられます（入力後に欄から離れると再計算）。</p>' +
+      '<div class="side-grid">' + sideBox(stock, calc, sp, "buy") + sideBox(stock, calc, sp, "sell") + "</div>" +
+      '<button type="button" class="btn-copy" data-strategy-copy="' + esc(stock.code) + '">注文価格をコピー（楽天証券入力用）</button>' +
+      "</article>";
+  });
+  html += '<section class="panel"><h2>継続監視</h2>' +
+    '<p class="hint" style="margin:0">キオクシアHD（285A）は戦略Aの対象外です。2026-12-22終値は9,150円で、「12:15 後場4条件（OCO）」と「週次スイング評価」の各モードで継続監視します。</p></section>';
+  $("cards").innerHTML = html;
+}
+function findStrategyStock(code){
+  var found = null;
+  strategyStocks().forEach(function(s){ if (s.code === code) found = s; });
+  return found;
+}
+function strategyCopyText(stock){
+  var sp = strategyParams();
+  var calc = calcStrategy(stock, sp);
+  var b = calc.buy, s = calc.sell;
+  return [
+    "【戦略A 上下IFD-OCOブレイク待機】" + stock.name + "（" + stock.code + "）" + fmt(calc.qty) + "株",
+    "基準：" + strategyBaseLabel() + " 終値" + fmtPrice(calc.close) + "円 / 前日高値" + fmtPrice(stock.prevHigh) +
+      "円 / 前日安値" + fmtPrice(stock.prevLow) + "円",
+    "■買い待機（逆指値IFD-OCO）",
+    "新規：逆指値 " + fmtPrice(b.entry) + "円以上で買い " + fmt(calc.qty) + "株",
+    "利確：指値 " + fmtPrice(b.tp) + "円（+" + (sp.tp * 100).toFixed(1) + "%・想定" + signedYen(b.profit) + "）",
+    "損切り：逆指値 " + fmtPrice(b.sl) + "円（-" + (sp.sl * 100).toFixed(1) + "%・想定" + signedYen(b.loss) + "）",
+    "■売り待機（逆指値IFD-OCO）",
+    "新規：逆指値 " + fmtPrice(s.entry) + "円以下で売り建て " + fmt(calc.qty) + "株",
+    "利確：指値 " + fmtPrice(s.tp) + "円（-" + (sp.tp * 100).toFixed(1) + "%・想定" + signedYen(s.profit) + "）",
+    "損切り：逆指値 " + fmtPrice(s.sl) + "円（+" + (sp.sl * 100).toFixed(1) + "%・想定" + signedYen(s.loss) + "）",
+    "※片方が約定したら、もう片方の待機注文を取り消すこと"
+  ].join("\n");
+}
+function copyText(text, msg){
+  function done(){ toast(msg); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function addStrategyRecord(kind, code){
+  var stock = findStrategyStock(code);
+  if (!stock) return;
+  var calc = calcStrategy(stock, strategyParams());
+  var side = kind.indexOf("buy") === 0 ? "buy" : "sell";
+  var isWin = kind.slice(-3) === "win";
+  var c = calc[side];
+  var pnl = isWin ? c.profit : c.loss;
+  var list = loadRecords();
+  list.unshift({
+    datetime: new Date().toISOString(),
+    code: stock.code, name: stock.name,
+    side: side === "buy" ? "買い" : "売り",
+    qty: calc.qty, entry: Math.round(c.entry * 10) / 10,
+    pnl: pnl, result: isWin ? "利確" : "損切り",
+    memo: "戦略A IFD-OCO（" + (side === "buy" ? "買い待機" : "売り待機") + "）",
+    baseLabel: strategyBaseLabel()
+  });
+  saveRecords(list);
+  renderRecords();
+  toast(stock.name + "（戦略A・" + (side === "buy" ? "買い" : "売り") + "）を「" +
+    (isWin ? "利確" : "損切り") + "」で検証記録に残しました（損益 " + signedYen(pnl) + "）");
+}
+
 /* ================= 検証記録 ================= */
 function loadRecords(){
   try { return JSON.parse(localStorage.getItem(LS_RECORDS) || "[]"); }
@@ -658,7 +908,8 @@ function renderRecords(){
     var d = new Date(r.datetime);
     var when = d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate() + " " +
       ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
-    return "<tr><td>" + esc(when) + "</td><td>" + esc(r.name) + "（" + esc(r.code) + "）</td><td>" + esc(r.side) +
+    return "<tr><td>" + esc(when) + "</td><td>" + esc(r.name) + "（" + esc(r.code) + "）" +
+      (r.memo ? '<span class="memo">' + esc(r.memo) + "</span>" : "") + "</td><td>" + esc(r.side) +
       "</td><td>" + fmt(r.qty) + "</td><td>" + fmtPrice(r.entry) + "</td><td class=\"" +
       (r.pnl > 0 ? "up" : r.pnl < 0 ? "down" : "") + "\">" + (r.pnl > 0 ? "+" : "") + fmt(r.pnl) +
       "</td><td>" + esc(r.result) + "</td></tr>";
@@ -769,9 +1020,9 @@ function applyManual(){
 function downloadCsv(){
   var list = loadRecords();
   if (!list.length){ toast("記録がありません。"); return; }
-  var lines = ["日時,銘柄コード,銘柄,売買,数量,新規指値,損益,結果,基準"];
+  var lines = ["日時,銘柄コード,銘柄,売買,数量,新規指値,損益,結果,基準,メモ"];
   list.forEach(function(r){
-    lines.push([r.datetime, r.code, r.name, r.side, r.qty, r.entry, r.pnl, r.result, r.baseLabel].join(","));
+    lines.push([r.datetime, r.code, r.name, r.side, r.qty, r.entry, r.pnl, r.result, r.baseLabel, r.memo || ""].join(","));
   });
   var blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
   triggerDownload(URL.createObjectURL(blob), "kabu-records.csv");
@@ -782,7 +1033,8 @@ function copyMarkdown(){
   var lines = ["| 日時 | 銘柄 | 売買 | 数量 | 新規 | 損益 | 結果 |", "| --- | --- | --- | ---: | ---: | ---: | --- |"];
   list.forEach(function(r){
     lines.push("| " + r.datetime.slice(0, 16).replace("T", " ") + " | " + r.name + "（" + r.code + "） | " +
-      r.side + " | " + r.qty + " | " + r.entry + " | " + r.pnl + " | " + r.result + " |");
+      r.side + " | " + r.qty + " | " + r.entry + " | " + r.pnl + " | " + r.result +
+      (r.memo ? "（" + r.memo + "）" : "") + " |");
   });
   var text = lines.join("\n");
   function done(){ toast("台帳用Markdownをコピーしました"); }
@@ -839,19 +1091,17 @@ function showPage(name){
 document.querySelectorAll(".bottom-nav button").forEach(function(b){
   b.addEventListener("click", function(){ showPage(b.getAttribute("data-page")); });
 });
-$("modeOco").addEventListener("click", function(){
-  state.mode = "oco";
-  $("modeOco").setAttribute("aria-pressed", "true");
-  $("modeWeekly").setAttribute("aria-pressed", "false");
+function setMode(mode){
+  state.mode = mode;
+  $("modeStrategy").setAttribute("aria-pressed", mode === "strategy" ? "true" : "false");
+  $("modeOco").setAttribute("aria-pressed", mode === "oco" ? "true" : "false");
+  $("modeWeekly").setAttribute("aria-pressed", mode === "weekly" ? "true" : "false");
   renderCards();
-});
-$("modeWeekly").addEventListener("click", function(){
-  state.mode = "weekly";
-  $("modeOco").setAttribute("aria-pressed", "false");
-  $("modeWeekly").setAttribute("aria-pressed", "true");
-  renderCards();
-});
-["fundInput", "capInput", "offsetRange"].forEach(function(id){
+}
+$("modeStrategy").addEventListener("click", function(){ setMode("strategy"); });
+$("modeOco").addEventListener("click", function(){ setMode("oco"); });
+$("modeWeekly").addEventListener("click", function(){ setMode("weekly"); });
+["fundInput", "capInput", "offsetRange", "tpRange", "slRange", "bufferRange"].forEach(function(id){
   $(id).addEventListener("input", renderCards);
 });
 document.querySelectorAll("[data-fund]").forEach(function(b){
@@ -864,10 +1114,28 @@ $("ntfyTopic").addEventListener("change", function(){
   localStorage.setItem(LS_TOPIC, $("ntfyTopic").value.trim());
 });
 $("cards").addEventListener("click", function(e){
+  var copyBtn = e.target.closest("[data-strategy-copy]");
+  if (copyBtn){
+    var stock = findStrategyStock(copyBtn.getAttribute("data-strategy-copy"));
+    if (stock) copyText(strategyCopyText(stock), stock.name + "の注文価格をコピーしました。楽天証券の注文画面へ貼り付けて確認してください。");
+    return;
+  }
+  var sRec = e.target.closest("[data-strategy-record]");
+  if (sRec){ addStrategyRecord(sRec.getAttribute("data-strategy-record"), sRec.getAttribute("data-code")); return; }
   var rec = e.target.closest("[data-record]");
   if (rec && !rec.disabled){ addRecord(rec.getAttribute("data-record"), Number(rec.getAttribute("data-i"))); return; }
   var nt = e.target.closest("[data-ntfy]");
   if (nt){ sendNtfy(Number(nt.getAttribute("data-ntfy"))); }
+});
+$("cards").addEventListener("change", function(e){
+  var input = e.target.closest("[data-strategy-input]");
+  if (!input) return;
+  var stock = findStrategyStock(input.getAttribute("data-code"));
+  var value = Number(input.value);
+  if (!stock || !(value > 0)){ renderCards(); return; }
+  stock[input.getAttribute("data-strategy-input")] = value;
+  renderCards();
+  toast(stock.name + "の注文価格を再計算しました");
 });
 $("reloadDataBtn").addEventListener("click", function(){ loadDataJson(true); });
 $("downloadDataBtn").addEventListener("click", downloadDataJson);
