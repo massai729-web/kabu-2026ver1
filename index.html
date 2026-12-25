@@ -428,7 +428,7 @@ var LS_TOPIC = "kabu2026_ntfy_topic";
 
 /* ================= 状態 ================= */
 var state = { mode: "strategy" };
-var STRATEGY_CODES = ["5803", "9432"];
+var STRATEGY_CODES = ["285A", "5803", "9432"];
 var STRATEGY_BUILTIN_LABEL = "2026-12-22 大引け";
 
 function $(id){ return document.getElementById(id); }
@@ -804,7 +804,7 @@ function renderStrategyCards(){
   $("slVal").textContent = (sp.sl * 100).toFixed(1) + "%";
   $("bufferVal").textContent = (sp.buffer * 100).toFixed(2) + "%";
   $("strategyBase").innerHTML = "基準：<strong>" + esc(strategyBaseLabel()) +
-    "</strong>の前日高値・安値から算出（対象はフジクラ100株・NTT1,000株）";
+    "</strong>の前日高値・安値から算出（対象はキオクシア100株・フジクラ100株・NTT1,000株）";
   var html = "";
   strategyStocks().forEach(function(stock){
     var calc = calcStrategy(stock, sp);
