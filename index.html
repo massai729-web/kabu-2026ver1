@@ -217,6 +217,12 @@
     <div class="cell"><span class="name">TOPIX</span><br><span class="val" id="topixVal">—</span> <span id="topixChg"></span></div>
   </section>
 
+  <section class="panel" id="signalPanel" aria-label="買い・売りサイン">
+    <h2>買い・売りサイン（機械的条件）</h2>
+    <div id="signalList">読み込み中…</div>
+    <p class="hint">VWAP位置・需給価格帯・週次スコアの合成判定です。売買推奨ではなく、条件がそろった方向の表示です。</p>
+  </section>
+
   <!-- ===== サイン ===== -->
   <main class="tab-page active" id="page-sign">
     <div class="mode-row" role="group" aria-label="判定モード">
@@ -610,7 +616,28 @@ function condItem(pass, title, detail){
   return '<li class="' + (pass ? "pass" : "fail") + '"><span class="mark">' + (pass ? "✓" : "✕") + '</span>' +
     '<span>' + esc(title) + (detail ? '<span class="detail">' + esc(detail) + "</span>" : "") + "</span></li>";
 }
+function renderSignals(){
+  var el = $("signalList"); if (!el) return;
+  var html = "";
+  STOCKS.forEach(function(stock){
+    var pts = 0; var reasons = [];
+    if (stock.vwap > 0){
+      if (stock.price > stock.vwap){ pts += 1; reasons.push("VWAP上"); }
+      else { pts -= 1; reasons.push("VWAP下"); }
+    }
+    if (stock.cond4Pass){ pts += stock.side === "buy" ? 1 : -1; reasons.push(stock.cond4Text); }
+    if (stock.weeklyScore >= 55){ pts += 1; reasons.push("週次" + stock.weeklyScore + "点"); }
+    else if (stock.weeklyScore <= 45){ pts -= 1; reasons.push("週次" + stock.weeklyScore + "点"); }
+    var label = pts >= 2 ? "買いサイン" : pts <= -2 ? "売りサイン" : "様子見";
+    var color = pts >= 2 ? "#2ecc71" : pts <= -2 ? "#e74c3c" : "#f1c40f";
+    html += '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.25)">' +
+      '<div><strong>' + esc(stock.name) + '</strong> <span>' + esc(stock.code) + '</span><br><small>' + esc(reasons.join("・")) + '</small></div>' +
+      '<div style="font-weight:700;color:' + color + ';white-space:nowrap">' + label + '</div></div>';
+  });
+  el.innerHTML = html;
+}
 function renderCards(){
+  renderSignals();
   $("strategyPanel").style.display = state.mode === "strategy" ? "" : "none";
   $("paramsPanel").style.display = state.mode === "strategy" ? "none" : "";
   if (state.mode === "strategy"){ renderStrategyCards(); return; }
