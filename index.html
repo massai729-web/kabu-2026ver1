@@ -654,9 +654,9 @@ function renderCards(){
       condItem(stock.cond4Pass, "④ 需給・価格帯：" + stock.cond4Text, stock.cond4Detail) +
       "</ul>" +
       '<div class="plan">' +
-      '<div class="cell"><span class="k">新規指値</span><span class="v">' + (ev.allPass ? fmtPrice(ev.entry) : dash) + "</span></div>" +
-      '<div class="cell"><span class="k">利確</span><span class="v">' + (ev.allPass ? fmtPrice(stock.target) : dash) + "</span></div>" +
-      '<div class="cell"><span class="k">' + stopLabel + '</span><span class="v">' + (ev.allPass ? fmtPrice(ev.stop) : dash) + "</span></div>" +
+      '<div class="cell"><span class="k">新規指値' + (ev.allPass ? "" : "（参考・ノートレ）") + '</span><span class="v">' + fmtPrice(ev.entry) + "円</span></div>" +
+      '<div class="cell"><span class="k">利確' + (ev.allPass ? "" : "（参考）") + '</span><span class="v">' + fmtPrice(stock.target) + "円</span></div>" +
+      '<div class="cell"><span class="k">' + stopLabel + (ev.allPass ? "" : "（参考）") + '</span><span class="v">' + fmtPrice(ev.stop) + "円</span></div>" +
       '<div class="cell"><span class="k">推奨ロット</span><span class="v">' + (ev.allPass ? fmt(ev.lot) + "株" : dash) + "</span></div>" +
       "</div>";
     if (ev.allPass && ev.lot === 0){
