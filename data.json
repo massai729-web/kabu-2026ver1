@@ -6,7 +6,7 @@
     "nikkeiChangePct": 0.53,
     "topix": 3915.0,
     "topixChangePct": 0.4,
-    "strategyBaseLabel": "2026-12-23 大引け"
+    "strategyBaseLabel": "2026-12-24 大引け"
   },
   "stocks": [
     {
@@ -59,9 +59,9 @@
       "weeklyScore": 60,
       "weeklyVerdict": "様子見",
       "weeklyReason": "25日線約2,366.94円の上へ回復したが前場VWAP割れ。VWAP回復を確認するか、下げ止まりを待つ形。",
-      "strategyClose": 2370.0,
-      "prevHigh": 2403.5,
-      "prevLow": 2336.0,
+      "strategyClose": 2388.0,
+      "prevHigh": 2433.5,
+      "prevLow": 2359.0,
       "waitQty": 100
     },
     {
@@ -80,9 +80,9 @@
       "weeklyScore": 55,
       "weeklyVerdict": "様子見",
       "weeklyReason": "25日線約172.51円の上だが値幅が限られ、週次でもRRが組みにくい。172.51円付近までの押し目か、出来高を伴う上抜けを待つ。",
-      "strategyClose": 179.1,
-      "prevHigh": 180.3,
-      "prevLow": 178.8,
+      "strategyClose": 180.6,
+      "prevHigh": 180.6,
+      "prevLow": 179.1,
       "waitQty": 1000
     }
   ]
