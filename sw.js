@@ -2,7 +2,7 @@
 // v1はキャッシュ優先だったため、index.htmlを更新しても古い画面が残り続けた。
 // v2ではHTMLはネットワーク優先（取得できたら最新、オフライン時のみキャッシュ）、
 // アイコン等の静的ファイルはキャッシュ優先にする。
-const CACHE_NAME = 'stock-signal-muse-v5';
+const CACHE_NAME = 'stock-signal-muse-v6';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
