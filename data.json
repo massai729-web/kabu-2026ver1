@@ -6,7 +6,7 @@
     "nikkeiChangePct": 0.38,
     "topix": 3988.28,
     "topixChangePct": 0.8,
-    "strategyBaseLabel": "2026-12-29 大引け"
+    "strategyBaseLabel": "2026-12-30 大引け"
   },
   "stocks": [
     {
@@ -25,9 +25,9 @@
       "weeklyScore": 42,
       "weeklyVerdict": "見送り",
       "weeklyReason": "自社株買い開始後も信用買い残が重く、戻り売り圏 8,560〜9,690円圏内にとどまる。週次でも戻り売り優位。",
-      "strategyClose": 8724,
-      "prevHigh": 8826,
-      "prevLow": 8547,
+      "strategyClose": 9081,
+      "prevHigh": 9161,
+      "prevLow": 8436,
       "waitQty": 100
     },
     {
@@ -63,9 +63,9 @@
       "weeklyScore": 60,
       "weeklyVerdict": "様子見",
       "weeklyReason": "25日線約2,359.30円の上を維持し前場VWAPも上回った。終値での維持を確認してから。",
-      "strategyClose": 2522,
-      "prevHigh": 2525,
-      "prevLow": 2407,
+      "strategyClose": 2553.5,
+      "prevHigh": 2563,
+      "prevLow": 2419,
       "waitQty": 100
     },
     {
@@ -84,9 +84,9 @@
       "weeklyScore": 55,
       "weeklyVerdict": "様子見",
       "weeklyReason": "25日線約174.73円の上だが値幅が限られ、週次でもRRが組みにくい。174.73円付近までの押し目か、出来高を伴う上抜けを待つ。",
-      "strategyClose": 182.4,
-      "prevHigh": 183.0,
-      "prevLow": 181.2,
+      "strategyClose": 187.5,
+      "prevHigh": 187.9,
+      "prevLow": 183.5,
       "waitQty": 1000
     }
   ]
